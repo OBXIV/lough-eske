@@ -30,7 +30,7 @@ export const demoTenant: Tenant & { metrics: { agents: number; recruits: number;
 export const placeholderTenants: Tenant[] = [
   {
     id: "22222222-2222-4222-8222-222222222222",
-    name: "Point Realty",
+    name: "ABC Realty",
     slug: "point-realty",
     status: "active",
     primaryColor: "#14B8A6",

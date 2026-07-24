@@ -1,7 +1,7 @@
 insert into public.tenants (id, name, slug, status, primary_color)
 values
   ('11111111-1111-4111-8111-111111111111', 'Demo Brokerage', 'demo-brokerage', 'demo', '#7C5CFF'),
-  ('22222222-2222-4222-8222-222222222222', 'Point Realty', 'point-realty', 'active', '#14B8A6'),
+  ('22222222-2222-4222-8222-222222222222', 'ABC Realty', 'point-realty', 'active', '#14B8A6'),
   ('33333333-3333-4333-8333-333333333333', 'California Brokerage', 'california-brokerage', 'prospect', '#F59E0B')
 on conflict (slug) do update set
   name = excluded.name,
