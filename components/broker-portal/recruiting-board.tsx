@@ -58,7 +58,7 @@ function RecruitStageForm({ actionsEnabled, initialStage, recruit }: RecruitStag
       }
       title="Update pipeline"
     >
-      <form action={formAction} className="space-y-3">
+      <form key={state.submittedAt} action={formAction} className="space-y-3">
         <input name="recruitId" type="hidden" value={recruit.id} />
         <input name="previousStage" type="hidden" value={recruit.stage} />
         <div className="grid gap-3 sm:grid-cols-2">
