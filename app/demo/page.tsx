@@ -25,7 +25,7 @@ export default function DemoPage() {
               <form action={signInDemoAction}>
                 <input name="email" type="hidden" value="demo.owner@obliox.io" />
                 <button
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-card"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-glow"
                   type="submit"
                 >
                   Broker workspace

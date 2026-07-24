@@ -26,7 +26,7 @@ export function Sidebar({ session, entitlements }: SidebarProps) {
   return (
     <aside className="flex min-h-screen w-72 shrink-0 flex-col border-r border-border bg-sidebar px-3 py-4 text-text-primary max-lg:hidden">
       <div className="mb-7 flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-3 shadow-card">
-        <div className="rounded-md bg-accent p-2 text-white">
+        <div className="rounded-md bg-gradient-to-br from-accent to-info p-2 text-white shadow-glow">
           <Building2 className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
@@ -51,7 +51,7 @@ export function Sidebar({ session, entitlements }: SidebarProps) {
                       href={item.href}
                       className={cn(
                         "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm font-medium text-text-secondary transition hover:bg-sidebar-hover hover:text-text-primary",
-                        isActive && "bg-accent/10 text-accent",
+                        isActive && "bg-accent/15 text-accent shadow-[inset_2px_0_0_var(--accent)]",
                       )}
                     >
                       <Icon className="h-4 w-4" aria-hidden />

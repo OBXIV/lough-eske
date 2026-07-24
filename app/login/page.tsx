@@ -64,7 +64,7 @@ export default async function LoginPage() {
               />
             </div>
             <button
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-card"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-glow"
               type="submit"
             >
               Sign in

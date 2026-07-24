@@ -185,7 +185,7 @@ function mapTenant(row: TenantRow): Tenant {
     name: row.name,
     slug: row.slug,
     status: row.status,
-    primaryColor: row.primary_color ?? "#2563EB",
+    primaryColor: row.primary_color ?? "#7C5CFF",
   };
 }
 

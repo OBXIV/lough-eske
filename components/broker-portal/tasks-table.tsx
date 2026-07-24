@@ -359,7 +359,7 @@ export function TasksTable({
           </div>
           {canCreate ? (
             <button
-              className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card transition hover:bg-accent/90"
+              className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:bg-accent/90"
               onClick={() => {
                 setSelectedTaskId(null);
                 setIsCreateOpen(true);

@@ -20,7 +20,7 @@ export function KpiCard({ label, value, delta, href, icon: Icon }: KpiCardProps)
           <p className="text-xs font-semibold uppercase tracking-normal text-text-secondary">{label}</p>
           <p className="mt-2 truncate text-2xl font-semibold tracking-normal text-text-primary">{value}</p>
         </div>
-        <div className="rounded-md bg-surface-muted p-2 text-accent">
+        <div className="rounded-md bg-accent/10 p-2 text-accent ring-1 ring-accent/25">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       </div>

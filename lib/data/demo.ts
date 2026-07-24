@@ -19,7 +19,7 @@ export const demoTenant: Tenant & { metrics: { agents: number; recruits: number;
   name: "Demo Brokerage",
   slug: "demo-brokerage",
   status: "demo",
-  primaryColor: "#2563EB",
+  primaryColor: "#7C5CFF",
   metrics: {
     agents: 10,
     recruits: 8,
@@ -33,14 +33,14 @@ export const placeholderTenants: Tenant[] = [
     name: "Point Realty",
     slug: "point-realty",
     status: "active",
-    primaryColor: "#0F766E",
+    primaryColor: "#14B8A6",
   },
   {
     id: "33333333-3333-4333-8333-333333333333",
     name: "California Brokerage",
     slug: "california-brokerage",
     status: "prospect",
-    primaryColor: "#B45309",
+    primaryColor: "#F59E0B",
   },
 ];
 
