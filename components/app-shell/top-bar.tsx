@@ -127,13 +127,28 @@ export function TopBar({ session, entitlements, visibleTenants, environmentLabel
         </div>
         <WorkspaceSearch />
         <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5 rounded-md border border-border bg-surface px-3 py-1.5 shadow-card">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent/15 text-xs font-semibold text-accent" aria-hidden="true">
+              {session.user.name
+                .split(" ")
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join("")
+                .toUpperCase()}
+            </div>
+            <div className="min-w-0 leading-tight">
+              <p className="whitespace-nowrap text-[10px] font-semibold uppercase text-text-secondary">Signed in as</p>
+              <p className="max-w-32 truncate text-xs font-semibold text-text-primary">{session.user.name}</p>
+            </div>
+            <Badge className="whitespace-nowrap max-xl:hidden" variant="accent">{session.role}</Badge>
+          </div>
           <button className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-text-primary shadow-card">
             <span>{visibleTenants.length > 1 ? `${visibleTenants.length} tenants` : "Tenant"}</span>
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </button>
           <form action={signOutAction}>
             <button
-              className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-text-primary shadow-card"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-text-primary shadow-card"
               type="submit"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />

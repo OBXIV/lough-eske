@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Building2 } from "lucide-react";
 
 import { navItems } from "@/components/app-shell/nav";
-import { Badge } from "@/components/ui/badge";
 import { hasFeature } from "@/lib/entitlements/catalog";
 import { canAccess } from "@/lib/rbac/permissions";
 import { cn } from "@/lib/utils";
@@ -63,13 +62,6 @@ export function Sidebar({ session, entitlements }: SidebarProps) {
           </div>
         ))}
       </nav>
-      <div className="mt-auto rounded-lg border border-border bg-surface p-3 shadow-card">
-        <p className="text-xs text-text-secondary">Signed in as</p>
-        <p className="mt-1 truncate text-sm font-semibold">{session.user.name}</p>
-        <div className="mt-3">
-          <Badge variant="accent">{session.role}</Badge>
-        </div>
-      </div>
     </aside>
   );
 }
