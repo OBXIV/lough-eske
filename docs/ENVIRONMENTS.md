@@ -188,3 +188,23 @@ Migration flow for Dev or Stage:
 ```bash
 npx supabase db push --include-seed --db-url "$MIGRATION_DATABASE_URL"
 ```
+
+`db push --include-seed` only runs the seed when it applies at least one new migration. To reapply the seed on an environment whose migration ledger is already current, use the standalone seed runner, which reads `MIGRATION_DATABASE_URL` from the matching env file and prints the tenant rows it wrote:
+
+```bash
+npm run seed:apply:dev
+npm run seed:apply:stage
+```
+
+Seeding Prod requires `--confirm-production` on a direct `node scripts/apply-seed.mjs` invocation.
+
+## Automation Access
+
+For agent-driven verification of protected Stage Previews without interactive SSO, keep two values in `.env.stage.local`:
+
+```txt
+MIGRATION_DATABASE_URL=<stage session pooler connection string>
+VERCEL_AUTOMATION_BYPASS_SECRET=<from Vercel Deployment Protection, Protection Bypass for Automation>
+```
+
+The bypass secret is sent as the `x-vercel-protection-bypass` query parameter or header together with `x-vercel-set-bypass-cookie=true` on the first request to any Preview URL, after which the deployment sets its own bypass cookie. Rotate the secret from the same Vercel settings card if it is ever exposed.
