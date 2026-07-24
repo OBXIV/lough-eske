@@ -91,6 +91,7 @@ export type UpdateAgentProfileInput = {
 
 export type UpdateRecruitPipelineInput = {
   heatScore?: Recruit["heatScore"] | null;
+  note?: string | null;
   stage: Recruit["stage"];
 };
 
@@ -316,6 +317,10 @@ export async function updateRecruitPipeline(
     if (!recruit) throw new Error("Recruit was not found or is outside the current tenant.");
 
     const recruitName = recruit.name || "Recruit";
+    const baseSummary = input.heatScore
+      ? `Moved ${recruitName} to ${input.stage} and marked ${input.heatScore}`
+      : `Moved ${recruitName} to ${input.stage}`;
+    const summary = input.note ? `${baseSummary}. Note: ${input.note}` : baseSummary;
 
     await sql`
       insert into public.recruiting_activities (tenant_id, recruit_id, activity_type, notes, created_by)
@@ -323,7 +328,7 @@ export async function updateRecruitPipeline(
         ${session.tenant.id},
         ${recruitId},
         'Stage Change',
-        ${input.heatScore ? `Moved ${recruitName} to ${input.stage} and marked ${input.heatScore}` : `Moved ${recruitName} to ${input.stage}`},
+        ${summary},
         ${actorId(session)}
       )
     `;
@@ -333,7 +338,7 @@ export async function updateRecruitPipeline(
       values (
         ${session.tenant.id},
         ${actorId(session)},
-        ${input.heatScore ? `Moved ${recruitName} to ${input.stage} and marked ${input.heatScore}` : `Moved ${recruitName} to ${input.stage}`},
+        ${summary},
         'recruit',
         ${recruitId}
       )

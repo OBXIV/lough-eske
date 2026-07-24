@@ -239,8 +239,18 @@ export async function updateRecruitStageAction(
     const recruitId = requiredFormValue(formData, "recruitId");
     const stage = assertAllowed(requiredFormValue(formData, "stage"), recruitStages, "recruit stage");
     const heatScore = optionalAllowed(formData, "heatScore", recruitHeatScores, "heat score");
+    const note = optionalFormValue(formData, "note");
+    const previousStage = optionalAllowed(formData, "previousStage", recruitStages, "recruit stage");
 
-    await updateRecruitPipeline(session, recruitId, { heatScore, stage });
+    if (note && note.length > 500) {
+      throw new Error("Note must be 500 characters or fewer.");
+    }
+
+    if ((stage === "Lost" || stage === "Joined") && previousStage && previousStage !== stage && !note) {
+      throw new Error(`A note is required when marking a recruit ${stage}.`);
+    }
+
+    await updateRecruitPipeline(session, recruitId, { heatScore, note, stage });
     revalidatePath("/app/recruiting");
     revalidatePath("/app/dashboard");
     return heatScore ? `Recruit moved to ${stage} and marked ${heatScore}.` : `Recruit moved to ${stage}.`;

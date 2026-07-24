@@ -40,44 +40,66 @@ function matchesRecruitActivity(activity: ActivityLog, recruit: Recruit) {
 
 type RecruitStageFormProps = {
   actionsEnabled: boolean;
+  initialStage?: Recruit["stage"];
   recruit: Recruit;
 };
 
-function RecruitStageForm({ actionsEnabled, recruit }: RecruitStageFormProps) {
+function RecruitStageForm({ actionsEnabled, initialStage, recruit }: RecruitStageFormProps) {
   const [state, formAction] = useActionState(updateRecruitStageAction, initialActionFormState);
+  const [stage, setStage] = useState<Recruit["stage"]>(initialStage ?? recruit.stage);
+  const noteRequired = (stage === "Lost" || stage === "Joined") && stage !== recruit.stage;
 
   return (
     <DrawerFormShell
-      description="Update stage, heat, and the activity log for this recruit."
+      description={
+        noteRequired
+          ? `Add a note to complete the move to ${stage}. It is written to the activity log.`
+          : "Update stage, heat, and the activity log for this recruit."
+      }
       title="Update pipeline"
     >
-      <form action={formAction} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <form action={formAction} className="space-y-3">
         <input name="recruitId" type="hidden" value={recruit.id} />
-        <label className="min-w-0 flex-1 text-sm font-medium text-text-primary">
-          <span className="sr-only">Recruit stage</span>
-          <select
-            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary"
-            defaultValue={recruit.stage}
+        <input name="previousStage" type="hidden" value={recruit.stage} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="min-w-0 text-sm font-medium text-text-primary">
+            <span className="sr-only">Recruit stage</span>
+            <select
+              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary"
+              disabled={!actionsEnabled}
+              name="stage"
+              onChange={(event) => setStage(event.target.value as Recruit["stage"])}
+              value={stage}
+            >
+              {stages.map((stageOption) => (
+                <option key={stageOption} value={stageOption}>{stageOption}</option>
+              ))}
+            </select>
+          </label>
+          <label className="min-w-0 text-sm font-medium text-text-primary">
+            <span className="sr-only">Recruit heat</span>
+            <select
+              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary"
+              defaultValue={recruit.heatScore}
+              disabled={!actionsEnabled}
+              name="heatScore"
+            >
+              {heatScores.map((score) => (
+                <option key={score} value={score}>{score}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="block text-sm font-medium text-text-primary">
+          {noteRequired ? `Reason for ${stage}` : "Note (optional)"}
+          <textarea
+            className="mt-1 min-h-20 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary"
             disabled={!actionsEnabled}
-            name="stage"
-          >
-            {stages.map((stage) => (
-              <option key={stage} value={stage}>{stage}</option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0 flex-1 text-sm font-medium text-text-primary">
-          <span className="sr-only">Recruit heat</span>
-          <select
-            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary"
-            defaultValue={recruit.heatScore}
-            disabled={!actionsEnabled}
-            name="heatScore"
-          >
-            {heatScores.map((score) => (
-              <option key={score} value={score}>{score}</option>
-            ))}
-          </select>
+            maxLength={500}
+            name="note"
+            placeholder={noteRequired ? `Why is this recruit ${stage === "Lost" ? "lost" : "joining"}?` : "Logged with this stage change"}
+            required={noteRequired}
+          />
         </label>
         <SubmitButton disabled={!actionsEnabled} icon={Save} label="Save" pendingLabel="Saving" />
       </form>
@@ -204,6 +226,7 @@ export function RecruitingBoard({
   const [heatFilter, setHeatFilter] = useState<"all" | Recruit["heatScore"]>("all");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isMoving, startMoveTransition] = useTransition();
+  const [pendingStage, setPendingStage] = useState<Recruit["stage"] | null>(null);
   const [recruitFilter, setRecruitFilter] = useState<"all" | "active">(initialRecruitFilter);
   const [selectedRecruitId, setSelectedRecruitId] = useState<string | null>(null);
   const [stageFilter, setStageFilter] = useState<"all" | Recruit["stage"]>(initialStageFilter);
@@ -225,8 +248,9 @@ export function RecruitingBoard({
     [activities, selectedRecruit],
   );
 
-  function openRecruit(recruitId: string) {
+  function openRecruit(recruitId: string, targetStage: Recruit["stage"] | null = null) {
     setIsCreateOpen(false);
+    setPendingStage(targetStage);
     setSelectedRecruitId(recruitId);
   }
 
@@ -329,7 +353,12 @@ export function RecruitingBoard({
                 onDrop={(event) => {
                   event.preventDefault();
                   if (draggedRecruitId) {
-                    moveRecruit(draggedRecruitId, stage);
+                    const dragged = recruits.find((recruit) => recruit.id === draggedRecruitId);
+                    if (dragged && (stage === "Lost" || stage === "Joined") && dragged.stage !== stage) {
+                      openRecruit(draggedRecruitId, stage);
+                    } else {
+                      moveRecruit(draggedRecruitId, stage);
+                    }
                     setDraggedRecruitId(null);
                   }
                 }}
@@ -388,7 +417,10 @@ export function RecruitingBoard({
       <DetailDrawer
         eyebrow="Recruit record"
         isOpen={Boolean(selectedRecruit)}
-        onClose={() => setSelectedRecruitId(null)}
+        onClose={() => {
+          setSelectedRecruitId(null);
+          setPendingStage(null);
+        }}
         title={selectedRecruit?.name ?? "Recruit"}
       >
         {selectedRecruit ? (
@@ -402,7 +434,12 @@ export function RecruitingBoard({
               <DetailField label="Notes" value={selectedRecruit.notesSummary} />
             </dl>
             {canEdit ? (
-              <RecruitStageForm key={selectedRecruit.id} actionsEnabled={actionsEnabled} recruit={selectedRecruit} />
+              <RecruitStageForm
+                key={`${selectedRecruit.id}-${pendingStage ?? "current"}`}
+                actionsEnabled={actionsEnabled}
+                initialStage={pendingStage ?? undefined}
+                recruit={selectedRecruit}
+              />
             ) : null}
             <ActivityList activities={selectedActivities} />
           </div>
