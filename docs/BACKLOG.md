@@ -6,13 +6,29 @@ This document defines the v0.1 execution backlog for Nova.
 Internal project codename: **Lough Eske**  
 Product name: **TBD**  
 Version: **v0.1**  
-Last updated: **July 17, 2026**
+Last updated: **December 24, 2026**
 
 ## Delivery Strategy
 Build the SaaS foundation first, then modules. Do not start with a single screen and wire data later. Multi-tenancy, auth, RBAC, and design tokens must come first.
 
 ## Execution Status Snapshot
-Current position: **completed through Sprint 10A; Sprint 11A implementation is Dev- and Stage-validated and awaiting Prod rollout**.
+Current position: **Sprint 11A, the last planned v0.1 sprint, has its code live in Prod as of September 15, 2026. Its two Prod migrations are unconfirmed, so it is not closed yet.**
+
+### Status Check - December 24, 2026
+
+| Environment | Code | Database |
+| --- | --- | --- |
+| Prod | `0ba30d7` from `main`, deployed September 15, 2026. Sprint 11A Settings confirmed live. | Last documented at `20260716090000`. The two Sprint 11A migrations are **unconfirmed**. The July 24 seed was not applied: the live accent is still `#2563EB`, the seed sets `#7C5CFF`. |
+| Stage | Preview `dpl_EEGEtyuP98xYpo7CGKm3dbpkkWLe` of `claude/demo-refresh` at `9592b19` | Restored December 24 after being found paused. 15 migrations through `20260717181113`, data intact. Not reseeded. |
+| Dev | Local | Last documented at `20260717181113`. Listed healthy, but two read attempts timed out December 24. |
+
+Open items, in order:
+1. Check the Prod migration ledger for `20260717180736` and `20260717181113`, and apply them if missing. Needs operator confirmation.
+2. Decide whether to merge `claude/demo-refresh` into `main`, which deploys to Prod. It has no migration. Not approved yet.
+3. Reseed Prod with the seed file from `claude/demo-refresh`. This fixes the old accent color and the leftover "July closings" activity line, and overwrites the seeded rows. Needs operator confirmation.
+4. Run the Final v0.1 QA Checklist below and the Definition of Done in BUILD.md.
+5. Replace the demo sign-in before any pilot or real brokerage data. The session is an email cookie checked against a fixed list, with no password.
+6. Clean up naming: CLAUDE.md and most files in `docs/` still call the pilot tenant Point Realty (now ABC Realty), and the public address `lough-eske.vercel.app` shows the codename.
 
 Completed baseline:
 - Sprint 0 - Project Foundation
@@ -41,7 +57,7 @@ Consolidated original backlog:
 - Original Sprint 10 agent portal shell is already covered by the agent portal route and clickable demo sections.
 - Original Sprint 11 settings shell is already covered by the tenant profile, role visibility, and environment/admin shell.
 
-Next release gate: **promote Sprint 11A to Prod after reviewing the Stage evidence** (Sprint 10A shipped July 16, 2026).
+Next release gate: **confirm the Sprint 11A migrations on Prod, then decide on merging `claude/demo-refresh`** (open items 1 and 2 above).
 
 Sprint 7A shipped clickable transaction rows, search plus stage/status/close-timing filters, drawer sections for contingencies, related tasks, and document readiness, close/cancel audit metadata, and active-only dashboard GCI. Dev, Stage, and Prod all carry migration ledger entries `20260628` through `20260710120000`. Vercel Preview points at `lough-eske-stage`; Vercel Production points at `lough-eske-prod`. The demo tenant remains read-only in every environment.
 
@@ -55,7 +71,11 @@ Sprint 9A shipped July 14, 2026: the Reports summary cards became clickable pane
 
 Sprint 10A shipped July 16, 2026 as `32eef03` plus the isolation hardening in `bb50cdf`: the agent portal's demo sections became role-scoped workflows. `agents.profile_id` links a workspace login to its agent record, and the portal scopes production stats, transactions (with a status detail drawer, derived next action, and stage progress), referrals, and tasks to the signed-in agent. The resource library is query-driven with search and type filters; staff holding `manage_agent_resources` publish resources (with `staff_only` drafts hidden from the portal at both the RLS and app layers) via an activity-logged flow. Portal-only users with no linked agent record, and staff previewing the portal, get explicit empty states. Migration `20260716090000` and the updated repeatable seed were applied and verified in Dev, Stage, and Prod. The final RLS policies preserve staff permissions while limiting portal-only users to their linked agent, transactions, referrals, assigned tasks, and `all_agents` resources. Production commit `bb50cdf` built successfully on Vercel with no build or runtime errors.
 
-Sprint 11A implementation was completed and Dev-validated July 17, 2026: Settings now provides audited tenant name/accent editing with a live preview, complete active/invited/suspended/inactive membership visibility, database-backed role detail drawers, and environment plus plan-feature status. Migrations `20260717180736` and `20260717181113` add strict branding constraints, a `manage_settings` update path, protected-column and audit triggers, and one consolidated tenant UPDATE policy. Stage received the exact migration versions and passed rolled-back authorization/isolation checks plus an authenticated Preview write-and-restore on deployment `dpl_8Vh9W3TYXCMBerkaDNtvHMYJYeRc`. That validation exposed a server/client date-format hydration mismatch; commit `9fe6c95` fixed it with deterministic UTC formatting, after which the clean browser and Vercel runtime checks reported no warnings or errors. Prod rollout remains pending.
+Sprint 11A implementation was completed and Dev-validated July 17, 2026: Settings now provides audited tenant name/accent editing with a live preview, complete active/invited/suspended/inactive membership visibility, database-backed role detail drawers, and environment plus plan-feature status. Migrations `20260717180736` and `20260717181113` add strict branding constraints, a `manage_settings` update path, protected-column and audit triggers, and one consolidated tenant UPDATE policy. Stage received the exact migration versions and passed rolled-back authorization/isolation checks plus an authenticated Preview write-and-restore on deployment `dpl_8Vh9W3TYXCMBerkaDNtvHMYJYeRc`. That validation exposed a server/client date-format hydration mismatch; commit `9fe6c95` fixed it with deterministic UTC formatting, after which the clean browser and Vercel runtime checks reported no warnings or errors. The code reached Prod on September 15, 2026 as part of `0ba30d7`; whether the two migrations were applied there is unconfirmed.
+
+Post-11A work, July 24, 2026 (no sprint label, live in Prod with `0ba30d7`): dark command-center theme (`326072b`), signed-in user chip in the top bar (`8dcf9e8`), required note when a recruit moves to Lost or Joined (`538421e`), standalone seed runner and agent runbook (`fc544a7`), stage select fix (`6ce8771`), and the Point Realty to ABC Realty rename (`0ba30d7`).
+
+Demo refresh, December 24, 2026 (no sprint label, on `claude/demo-refresh` as `9592b19`, not merged): demo tenant dates now shift by whole weeks when read, so they stay current without reseeding; the sidebar shows the tenant name instead of the codename; the top bar no longer overlaps at 1280px; the session lookup runs once per request; and Vercel functions moved to `sfo1`, next to the Prod database. On the Stage Preview all 10 pages checked returned 200 with no runtime errors, overdue tasks read 3 (12 on live), and repeat dashboard loads took about 0.6 s (about 1.7 s on live, which uses a different database). Page text was checked on the Preview; layout was checked locally only. Pilot tenant dates are left as stored, so ABC Realty still shows July.
 
 ## Sprint 0 - Project Foundation
 ### Epic: Repository and Framework Setup

@@ -67,6 +67,7 @@ Purpose:
 - Sprint 11A migrations `20260717180736` and `20260717181113` applied and verified July 17, 2026
 - Sprint 11A Preview `dpl_8Vh9W3TYXCMBerkaDNtvHMYJYeRc` at commit `9fe6c95` passed Point Realty login, Settings read-model, branding write/restore, audit readback, browser-console, build-log, and runtime-log checks
 - Vercel Preview `DATABASE_URL` points at the Stage transaction pooler; wiring verified end to end on July 6, 2026
+- Found paused and restored December 24, 2026; ledger (15 entries through `20260717181113`) and data intact. The project sits in the `OblioX Stage` organization on the Free plan, which pauses idle projects. If every signed-in Preview page returns 500 with `ENOTFOUND tenant/user`, check for a paused project first
 
 Expected Vercel environment:
 - Preview or dedicated staging domain
@@ -94,10 +95,12 @@ Current Supabase project URL:
 
 Current state:
 - Created in `us-west-1` on July 9, 2026
-- Migration ledger records `20260628` through `20260716090000`
+- Migration ledger last documented as `20260628` through `20260716090000`
 - Repeatable demo seed and Sprint 10A portal/RLS verification applied successfully July 16, 2026
-- Pending rollout: Sprint 11A migrations `20260717180736` and `20260717181113`
+- Unconfirmed: Sprint 11A migrations `20260717180736` and `20260717181113`. The Sprint 11A code has been live since September 15, 2026; check the ledger and apply them if missing
+- The July 24, 2026 seed changes have not been applied: the live demo accent is still `#2563EB` instead of `#7C5CFF`
 - Vercel Production public Supabase variables and `DATABASE_URL` point at this project
+- Current production deployment is commit `0ba30d7`, created September 15, 2026; the demo workspace loads, shows the Prod badge, and rejects the pilot login (checked December 24, 2026)
 - Production deployment for commit `bb50cdf` reached READY on July 16, 2026 with no build or runtime errors; the read-only demo workspace, Prod badge, and pilot-login rejection were last browser-verified July 9, 2026
 
 Purpose:
