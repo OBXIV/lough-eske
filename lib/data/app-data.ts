@@ -14,6 +14,7 @@ import {
   tenantMembers as fallbackTenantMembers,
   transactions as fallbackTransactions,
 } from "@/lib/data/demo";
+import { shiftDemoDate, shiftDemoPastDate } from "@/lib/data/demo-dates";
 import { isDatabaseConfigured, withAuthenticatedRls, withTenantRls } from "@/lib/data/database";
 import { calculateMonthlyPriceCents, createFallbackEntitlements, FEATURE_KEYS } from "@/lib/entitlements/catalog";
 import { canAccess, roleDescriptions, rolePermissions, roleScopes } from "@/lib/rbac/permissions";
@@ -175,6 +176,28 @@ type TenantEntitlementsRow = {
   features: string[];
 };
 
+function withCurrentDemoDates<T extends object>(
+  session: UserSession,
+  rows: T[],
+  fields: { past?: (keyof T)[]; scheduled?: (keyof T)[] },
+): T[] {
+  if (isDatabaseConfigured() && session.tenant.status !== "demo") return rows;
+
+  const now = new Date();
+  return rows.map((row) => {
+    const next = { ...row };
+    const apply = (keys: (keyof T)[] = [], shift: typeof shiftDemoDate) => {
+      for (const key of keys) {
+        const value = row[key];
+        if (typeof value === "string" && value) next[key] = shift(value, now) as T[keyof T];
+      }
+    };
+    apply(fields.scheduled, shiftDemoDate);
+    apply(fields.past, shiftDemoPastDate);
+    return next;
+  });
+}
+
 function toNumber(value: string | number | null) {
   return Number(value ?? 0);
 }
@@ -331,7 +354,7 @@ function mapAgent(row: AgentRow): Agent {
 
 export async function getAgents(session: UserSession): Promise<Agent[]> {
   if (!isDatabaseConfigured()) {
-    return fallbackAgents;
+    return withCurrentDemoDates(session, fallbackAgents, { past: ["lastCloseDate", "archivedAt"] });
   }
 
   const rows = await withTenantRls(session, (sql) => sql<AgentRow[]>`
@@ -358,12 +381,13 @@ export async function getAgents(session: UserSession): Promise<Agent[]> {
     order by agents.production_ytd desc, agents.last_name
   `);
 
-  return rows.map(mapAgent);
+  return withCurrentDemoDates(session, rows.map(mapAgent), { past: ["lastCloseDate", "archivedAt"] });
 }
 
 export async function getLinkedAgent(session: UserSession): Promise<Agent | null> {
   if (!isDatabaseConfigured()) {
-    return fallbackAgents.find((agent) => agent.profileId === session.user.profileId) ?? null;
+    const agent = fallbackAgents.find((candidate) => candidate.profileId === session.user.profileId);
+    return agent ? withCurrentDemoDates(session, [agent], { past: ["lastCloseDate"] })[0] : null;
   }
 
   const rows = await withTenantRls(session, (sql) => sql<AgentRow[]>`
@@ -390,14 +414,14 @@ export async function getLinkedAgent(session: UserSession): Promise<Agent | null
     limit 1
   `);
 
-  return rows[0] ? mapAgent(rows[0]) : null;
+  return rows[0] ? withCurrentDemoDates(session, [mapAgent(rows[0])], { past: ["lastCloseDate"] })[0] : null;
 }
 
 export async function getAgentResources(session: UserSession): Promise<AgentResource[]> {
   const canManage = canAccess(session.permissions, "manage_agent_resources");
 
   if (!isDatabaseConfigured()) {
-    return fallbackAgentResources.filter((resource) => canManage || resource.visibility === "all_agents");
+    return withCurrentDemoDates(session, fallbackAgentResources.filter((resource) => canManage || resource.visibility === "all_agents"), { past: ["createdAt"] });
   }
 
   // RLS already hides staff_only rows from non-managers; the visibility filter
@@ -419,7 +443,7 @@ export async function getAgentResources(session: UserSession): Promise<AgentReso
     order by agent_resources.created_at desc, agent_resources.title
   `);
 
-  return rows.map((row) => ({
+  return withCurrentDemoDates(session, rows.map((row) => ({
     id: row.id,
     title: row.title,
     description: row.description ?? "",
@@ -428,12 +452,12 @@ export async function getAgentResources(session: UserSession): Promise<AgentReso
     visibility: row.visibility,
     publishedBy: row.published_by,
     createdAt: row.created_at ?? "",
-  }));
+  })), { past: ["createdAt"] });
 }
 
 export async function getReferralsForAgent(session: UserSession, agentId: string): Promise<AgentReferral[]> {
   if (!isDatabaseConfigured()) {
-    return fallbackAgentReferrals.filter((referral) => referral.agentId === agentId);
+    return withCurrentDemoDates(session, fallbackAgentReferrals.filter((referral) => referral.agentId === agentId), { past: ["createdAt", "updatedAt"] });
   }
 
   const rows = await withTenantRls(session, (sql) => sql<AgentReferralRow[]>`
@@ -453,7 +477,7 @@ export async function getReferralsForAgent(session: UserSession, agentId: string
     order by agent_referrals.created_at desc
   `);
 
-  return rows.map((row) => ({
+  return withCurrentDemoDates(session, rows.map((row) => ({
     id: row.id,
     agentId: row.agent_id,
     referralName: row.referral_name,
@@ -463,13 +487,24 @@ export async function getReferralsForAgent(session: UserSession, agentId: string
     notes: row.notes ?? "",
     createdAt: row.created_at ?? "",
     updatedAt: row.updated_at ?? "",
-  }));
+  })), { past: ["createdAt", "updatedAt"] });
+}
+
+// Open deals keep a scheduled close; closed deals already happened.
+function withCurrentTransactionDates(session: UserSession, transactions: Transaction[]) {
+  return transactions.flatMap((transaction) => withCurrentDemoDates(
+    session,
+    [transaction],
+    transaction.status === "active"
+      ? { scheduled: ["expectedCloseDate"] }
+      : { past: ["expectedCloseDate", "finalizedAt"] },
+  ));
 }
 
 export async function getTransactionsForAgent(session: UserSession, agent: Agent): Promise<Transaction[]> {
   if (!isDatabaseConfigured()) {
     const agentName = `${agent.firstName} ${agent.lastName}`;
-    return fallbackTransactions.filter((transaction) => transaction.agent === agentName);
+    return withCurrentTransactionDates(session, fallbackTransactions.filter((transaction) => transaction.agent === agentName));
   }
 
   const rows = await withTenantRls(session, (sql) => sql<TransactionRow[]>`
@@ -494,12 +529,12 @@ export async function getTransactionsForAgent(session: UserSession, agent: Agent
     order by transactions.expected_close_date nulls last, transactions.created_at desc
   `);
 
-  return rows.map(mapTransaction);
+  return withCurrentTransactionDates(session, rows.map(mapTransaction));
 }
 
 export async function getRecruits(session: UserSession): Promise<Recruit[]> {
   if (!isDatabaseConfigured()) {
-    return fallbackRecruits;
+    return withCurrentDemoDates(session, fallbackRecruits, { scheduled: ["nextFollowUpDate"] });
   }
 
   const rows = await withTenantRls(session, (sql) => sql<RecruitRow[]>`
@@ -527,7 +562,7 @@ export async function getRecruits(session: UserSession): Promise<Recruit[]> {
       recruits.recruit_score desc
   `);
 
-  return rows.map((row) => ({
+  return withCurrentDemoDates(session, rows.map((row) => ({
     id: row.id,
     name: row.name ?? "Unnamed recruit",
     stage: row.stage,
@@ -536,12 +571,12 @@ export async function getRecruits(session: UserSession): Promise<Recruit[]> {
     source: row.source ?? "Unknown",
     nextFollowUpDate: row.next_follow_up_date ?? "",
     notesSummary: row.notes_summary ?? "",
-  }));
+  })), { scheduled: ["nextFollowUpDate"] });
 }
 
 export async function getRecruitingActivities(session: UserSession, limit = 100): Promise<RecruitingActivity[]> {
   if (!isDatabaseConfigured()) {
-    return fallbackRecruitingActivities.slice(0, limit);
+    return withCurrentDemoDates(session, fallbackRecruitingActivities.slice(0, limit), { past: ["activityDate"] });
   }
 
   const rows = await withTenantRls(session, (sql) => sql<RecruitingActivityRow[]>`
@@ -560,14 +595,14 @@ export async function getRecruitingActivities(session: UserSession, limit = 100)
     limit ${limit}
   `);
 
-  return rows.map((row) => ({
+  return withCurrentDemoDates(session, rows.map((row) => ({
     id: row.id,
     recruitId: row.recruit_id,
     recruitName: row.recruit_name ?? "Unnamed recruit",
     activityType: row.activity_type,
     activityDate: row.activity_date ?? "",
     notes: row.notes ?? "",
-  }));
+  })), { past: ["activityDate"] });
 }
 
 function mapTransaction(row: TransactionRow): Transaction {
@@ -589,7 +624,7 @@ function mapTransaction(row: TransactionRow): Transaction {
 
 export async function getTransactions(session: UserSession): Promise<Transaction[]> {
   if (!isDatabaseConfigured()) {
-    return fallbackTransactions;
+    return withCurrentTransactionDates(session, fallbackTransactions);
   }
 
   const rows = await withTenantRls(session, (sql) => sql<TransactionRow[]>`
@@ -613,12 +648,12 @@ export async function getTransactions(session: UserSession): Promise<Transaction
     order by transactions.expected_close_date nulls last, transactions.created_at desc
   `);
 
-  return rows.map(mapTransaction);
+  return withCurrentTransactionDates(session, rows.map(mapTransaction));
 }
 
 export async function getTasks(session: UserSession): Promise<Task[]> {
   if (!isDatabaseConfigured()) {
-    return fallbackTasks;
+    return withCurrentDemoDates(session, fallbackTasks, { scheduled: ["dueDate"], past: ["createdAt"] });
   }
 
   const rows = await withTenantRls(session, (sql) => sql<TaskRow[]>`
@@ -651,7 +686,7 @@ export async function getTasks(session: UserSession): Promise<Task[]> {
     order by tasks.due_date nulls last, tasks.priority desc
   `);
 
-  return rows.map((row) => ({
+  return withCurrentDemoDates(session, rows.map((row) => ({
     id: row.id,
     title: row.title,
     description: row.description,
@@ -663,12 +698,12 @@ export async function getTasks(session: UserSession): Promise<Task[]> {
     priority: row.priority,
     status: row.status,
     createdAt: row.created_at ?? "",
-  }));
+  })), { scheduled: ["dueDate"], past: ["createdAt"] });
 }
 
 export async function getActivityLogs(session: UserSession, limit = 10): Promise<ActivityLog[]> {
   if (!isDatabaseConfigured()) {
-    return fallbackActivityLogs.slice(0, limit);
+    return withCurrentDemoDates(session, fallbackActivityLogs.slice(0, limit), { past: ["createdAt"] });
   }
 
   const rows = await withTenantRls(session, (sql) => sql<ActivityLogRow[]>`
@@ -686,14 +721,14 @@ export async function getActivityLogs(session: UserSession, limit = 10): Promise
     limit ${limit}
   `);
 
-  return rows.map((row) => ({
+  return withCurrentDemoDates(session, rows.map((row) => ({
     id: row.id,
     action: row.action,
     entityId: row.entity_id ?? undefined,
     entityType: row.entity_type ?? "Activity",
     actor: row.actor ?? "System",
     createdAt: row.created_at,
-  }));
+  })), { past: ["createdAt"] });
 }
 
 export async function getTenantMembers(session: UserSession): Promise<TenantMember[]> {

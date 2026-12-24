@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import { getDemoSessionByEmail, getDemoUserByEmail, isPilotDemoUser } from "@/lib/data/demo";
 import { getTenantProfile } from "@/lib/data/app-data";
@@ -10,7 +11,7 @@ import type { PermissionKey, UserSession } from "@/types/domain";
 const SESSION_COOKIE = "lough_eske_demo_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8;
 
-export async function getCurrentSession(): Promise<UserSession | null> {
+export const getCurrentSession = cache(async (): Promise<UserSession | null> => {
   const cookieStore = await cookies();
   const email = cookieStore.get(SESSION_COOKIE)?.value;
 
@@ -32,7 +33,7 @@ export async function getCurrentSession(): Promise<UserSession | null> {
     ...session,
     tenant: await getTenantProfile(session),
   };
-}
+});
 
 export async function requireSession() {
   const session = await getCurrentSession();

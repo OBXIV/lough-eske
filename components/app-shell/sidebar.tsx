@@ -30,7 +30,7 @@ export function Sidebar({ session, entitlements }: SidebarProps) {
         </div>
         <div className="min-w-0">
           <p className="text-sm font-semibold">Brokerage OS</p>
-          <p className="text-xs text-text-secondary">Lough Eske</p>
+          <p className="truncate text-xs text-text-secondary">{session.tenant.name}</p>
         </div>
       </div>
       <nav className="space-y-6" aria-label="Primary navigation">

@@ -322,7 +322,7 @@ insert into public.tasks (id, tenant_id, assigned_to, related_type, related_id, 
 values
   ('dddddddd-0001-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000001', 'agent', 'aaaaaaaa-0001-4000-8000-000000000001', 'Prepare owner retention packet', 'Quarterly retention review for top producer.', '2026-06-29 16:00:00+00', 'open', 'high', '91000000-0000-4000-8000-000000000001'),
   ('dddddddd-0002-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000003', 'recruit', 'bbbbbbbb-0004-4000-8000-000000000004', 'Follow up on offer package', 'Confirm split questions and next step.', '2026-07-01 17:00:00+00', 'in_progress', 'urgent', '91000000-0000-4000-8000-000000000003'),
-  ('dddddddd-0003-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000002', 'report', null, 'Review commission forecast', 'Validate July pipeline assumptions.', '2026-07-03 12:00:00+00', 'open', 'normal', '91000000-0000-4000-8000-000000000002'),
+  ('dddddddd-0003-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000002', 'report', null, 'Review commission forecast', 'Validate current pipeline assumptions.', '2026-07-03 12:00:00+00', 'open', 'normal', '91000000-0000-4000-8000-000000000002'),
   ('dddddddd-0004-4000-8000-000000000004', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000003', 'recruit', 'bbbbbbbb-0005-4000-8000-000000000005', 'Send onboarding resources', 'Make sure agent portal access is ready.', '2026-07-05 18:00:00+00', 'complete', 'normal', '91000000-0000-4000-8000-000000000003'),
   ('dddddddd-0005-4000-8000-000000000005', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000004', 'transaction', 'cccccccc-0002-4000-8000-000000000002', 'Confirm inspection contingency date', 'Coordinate with transaction parties.', '2026-06-30 14:00:00+00', 'open', 'high', '91000000-0000-4000-8000-000000000004'),
   ('dddddddd-0006-4000-8000-000000000006', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000004', 'transaction', 'cccccccc-0004-4000-8000-000000000004', 'Upload clear to close package', 'Collect final close documentation.', '2026-07-02 10:00:00+00', 'in_progress', 'urgent', '91000000-0000-4000-8000-000000000004'),
@@ -350,7 +350,7 @@ values
   ('e1000000-0001-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'agent', 'aaaaaaaa-0001-4000-8000-000000000001', 'Retention conversation should focus on support team leverage.', '91000000-0000-4000-8000-000000000001'),
   ('e1000000-0002-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'recruit', 'bbbbbbbb-0002-4000-8000-000000000002', 'Prospect cares most about marketing velocity.', '91000000-0000-4000-8000-000000000003'),
   ('e1000000-0003-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', 'transaction', 'cccccccc-0004-4000-8000-000000000004', 'Clear to close package expected before noon.', '91000000-0000-4000-8000-000000000004'),
-  ('e1000000-0004-4000-8000-000000000004', '11111111-1111-4111-8111-111111111111', 'report', 'cccccccc-0001-4000-8000-000000000001', 'July forecast should separate closed referral GCI from active pipeline.', '91000000-0000-4000-8000-000000000002')
+  ('e1000000-0004-4000-8000-000000000004', '11111111-1111-4111-8111-111111111111', 'report', 'cccccccc-0001-4000-8000-000000000001', 'Forecast should separate closed referral GCI from active pipeline.', '91000000-0000-4000-8000-000000000002')
 on conflict (id) do update set
   body = excluded.body,
   created_by = excluded.created_by;
@@ -378,8 +378,8 @@ values
   ('f1000000-0001-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0001-4000-8000-000000000001', 'Priya Shah', 'priya@example.com', '(415) 555-0101', 'contacted', 'Buyer lead from past client.'),
   ('f1000000-0002-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0004-4000-8000-000000000004', 'Victor Chen', 'victor@example.com', '(415) 555-0102', 'active', 'Seller consultation scheduled.'),
   ('f1000000-0003-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0005-4000-8000-000000000005', 'Amara Wells', 'amara@example.com', '(415) 555-0103', 'new', 'Needs first outreach.'),
-  ('f1000000-0004-4000-8000-000000000004', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0010-4000-8000-000000000010', 'Leo Martin', 'leo@example.com', '(415) 555-0104', 'closed', 'Referral closed in June.'),
-  ('f1000000-0005-4000-8000-000000000005', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0010-4000-8000-000000000010', 'Nadia Osei', 'nadia@example.com', '(415) 555-0105', 'new', 'Met at the June open house; wants to buy this fall.')
+  ('f1000000-0004-4000-8000-000000000004', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0010-4000-8000-000000000010', 'Leo Martin', 'leo@example.com', '(415) 555-0104', 'closed', 'Referral closed last month.'),
+  ('f1000000-0005-4000-8000-000000000005', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0010-4000-8000-000000000010', 'Nadia Osei', 'nadia@example.com', '(415) 555-0105', 'new', 'Met at an open house; wants to buy within six months.')
 on conflict (id) do update set
   referral_status = excluded.referral_status,
   notes = excluded.notes,
@@ -388,7 +388,7 @@ on conflict (id) do update set
 insert into public.activity_logs (id, tenant_id, actor_id, action, entity_type, entity_id, metadata, created_at)
 values
   ('f2000000-0001-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000003', 'Moved Mina Foster to Engaged', 'recruit', 'bbbbbbbb-0003-4000-8000-000000000003', '{"stage":"Engaged"}'::jsonb, '2026-06-28 14:20:00+00'),
-  ('f2000000-0002-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000001', 'Updated GCI forecast for July closings', 'report', null, '{"period":"2026-07"}'::jsonb, '2026-06-28 12:05:00+00'),
+  ('f2000000-0002-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000001', 'Updated GCI forecast for upcoming closings', 'report', null, '{"period":"2026-07"}'::jsonb, '2026-06-28 12:05:00+00'),
   ('f2000000-0003-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000003', 'Created task for Owen Clarke offer follow-up', 'task', 'dddddddd-0002-4000-8000-000000000002', '{}'::jsonb, '2026-06-27 18:10:00+00'),
   ('f2000000-0004-4000-8000-000000000004', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000004', 'Marked inspection contingency review open', 'transaction', 'cccccccc-0002-4000-8000-000000000002', '{}'::jsonb, '2026-06-27 16:25:00+00'),
   ('f2000000-0005-4000-8000-000000000005', '11111111-1111-4111-8111-111111111111', '91000000-0000-4000-8000-000000000002', 'Reviewed month-end GCI forecast', 'report', null, '{"forecast_gci":219640}'::jsonb, '2026-06-27 11:40:00+00'),

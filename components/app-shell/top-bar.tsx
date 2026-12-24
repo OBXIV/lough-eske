@@ -52,7 +52,7 @@ function WorkspaceSearch() {
   }
 
   return (
-    <div className="relative hidden min-w-80 lg:block">
+    <div className="relative hidden min-w-60 xl:block 2xl:min-w-80">
       <label className="flex items-center gap-2 rounded-md border border-border bg-surface-muted px-3 py-2 text-sm text-text-secondary focus-within:border-accent/50">
         <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="sr-only">Search agents, recruits, and transactions</span>
@@ -140,7 +140,7 @@ export function TopBar({ session, entitlements, visibleTenants, environmentLabel
               <p className="whitespace-nowrap text-[10px] font-semibold uppercase text-text-secondary">Signed in as</p>
               <p className="max-w-32 truncate text-xs font-semibold text-text-primary">{session.user.name}</p>
             </div>
-            <Badge className="whitespace-nowrap max-xl:hidden" variant="accent">{session.role}</Badge>
+            <Badge className="whitespace-nowrap max-2xl:hidden" variant="accent">{session.role}</Badge>
           </div>
           <button className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-text-primary shadow-card">
             <span>{visibleTenants.length > 1 ? `${visibleTenants.length} tenants` : "Tenant"}</span>
