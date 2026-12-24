@@ -247,11 +247,11 @@ The application shell should include:
 - Require migration `20260703_add_agent_archive_audit.sql` before deployed archive flows are validated
 
 ### Current Position
-- Sprint 11A code is live in Prod as of September 15, 2026 (`0ba30d7`); its two Prod migrations are unconfirmed. See the December 24 Status Check in BACKLOG.md for open items
+- Sprint 11A code is live in Prod as of September 15, 2026 (`0ba30d7`) and its two Prod migrations were confirmed present on December 24, 2026. Schema work for v0.1 is complete. See the December 24 Status Check in BACKLOG.md for the remaining open items
 - `claude/demo-refresh` (`9592b19`) is validated on a Stage Preview and not merged. No migration required
 - Original baseline Sprint 7-11 shell work has been consolidated into completed scope where the route/shell/table already exists
 - Sprint 8B - Plans, Seats, and Entitlements shipped July 10, 2026: committed as `c67d1ae`, rolled out to Stage and Prod, validated on a Stage Preview, and deployed to Production
-- Dev and Stage carry the same ledger through `20260717181113`; Prod was last documented at `20260716090000`. Migrations `20260717180736` and `20260717181113` add the Sprint 11A branding controls and consolidate tenant UPDATE authorization.
+- Dev, Stage, and Prod all carry the same 15-migration ledger through `20260717181113`, verified December 24, 2026. Migrations `20260717180736` and `20260717181113` add the Sprint 11A branding controls and consolidate tenant UPDATE authorization.
 - A pre-rollout adversarial review confirmed one critical and three major defects, all fixed before commit: the seat-limit trigger aborted every seed re-run on a tenant at exact capacity (BEFORE INSERT fires ahead of ON CONFLICT resolution; proven and fixed against Prod data in rolled-back transactions), the seed reverted Platform Admin plan and seat changes (plan_id reset dropped, seat_count now only ratchets upward), the seed deleted and reinserted plan_features wiping admin grants (now an upsert by plan key), and the entitlements loader threw a 500 through the layout where the app contract degrades to read-only (now falls back to Core defaults)
 - The seat-limit trigger also moved from FOR SHARE to FOR UPDATE on the tenants row so concurrent membership admissions serialize instead of racing past the limit
 - Known gap: `scripts/verify-sprint8b.mjs` only greps local files and recomputes billing math; database-level rollout verification is manual
@@ -274,7 +274,7 @@ The application shell should include:
 - Sprint 10A shipped July 16, 2026 with signed-in-agent data scoping, transaction and referral detail drawers, assigned-task visibility, a filterable resource library, staff publishing, and database-enforced portal isolation; Dev, Stage, and Prod carry the migration and repeatable seed
 - Sprint 11A implementation and Dev validation completed July 17, 2026: tenant branding edits are `manage_settings`-gated and database-audited; membership statuses, role permissions, runtime environment, and plan feature flags are visible; destructive member and role actions remain deferred
 - Sprint 11A Stage validation completed July 17, 2026: the exact committed migrations applied, rolled-back authorization tests allowed Point Realty branding while denying protected-field and cross-tenant updates, and the Preview UI saved then restored Point Realty with two audit rows. A hydration mismatch found during browser verification was fixed in `9fe6c95`; the replacement deployment reached READY with no browser, build, or runtime errors.
-- Dev and Stage carry `20260717180736` and `20260717181113`. The Sprint 11A code was promoted to Prod on September 15, 2026, but no record shows these migrations were applied there; check the Prod ledger before relying on branding writes
+- Dev, Stage, and Prod all carry `20260717180736` and `20260717181113`. A read-only ledger check on December 24, 2026 confirmed Prod at 15 migrations, identical to Stage, so branding writes run against the intended schema
 - Any new migration must sort after `20260717181113`
 
 ### Sprint 7A - Transaction Workflow Control
@@ -320,7 +320,7 @@ The application shell should include:
 - Add role detail drawer
 - Add environment and feature-flag display
 - Defer destructive admin actions until audit and permissions are stronger
-- Dev and Stage validation completed July 17, 2026; code deployed to Production September 15, 2026, Prod migrations unconfirmed
+- Dev and Stage validation completed July 17, 2026; code deployed to Production September 15, 2026; Prod migrations confirmed present December 24, 2026
 
 ## Folder Structure
 Recommended structure:
